@@ -174,6 +174,25 @@ in
         ${cfg.virtualHost} = {
           root = "${servedRoot}";
 
+# # deny private storage regardless of file extension
+# location ~* ^/(backup|tmp|logs)/ { return 403; }
+# # deny all direct access to these sensitive user folders, whatever the file type
+# location ~* ^/user/(env/[^/]+/)?config/.*$ { return 403; }
+# # allow avatar images under user/accounts to be served directly, whether stored at
+# # user/accounts/avatars/<file> or user/accounts/<username>/<file>; this must come
+# # before the user/accounts deny so it wins the first-match
+# location ~* ^/user/(env/[^/]+/)?accounts/[^/]+/[^/]+\.(jpe?g|png|gif|webp|avif|bmp|ico)$ { try_files $uri =404; }
+# # deny everything else under user/accounts
+# location ~* ^/user/(env/[^/]+/)?accounts/.*$ { return 403; }
+# # allow public media uploads under user/data to be served directly;
+# # this must come before the user/data deny so it wins the match
+# location ~* ^/user/(env/[^/]+/)?data/.*\.(jpe?g|png|gif|webp|avif|bmp|ico|mp4|webm|ogg|ogv|mov|mp3|wav|m4a|flac|pdf)$ { try_files $uri =404; }
+# # deny everything else under user/data
+# location ~* ^/user/(env/[^/]+/)?data/.*$ { return 403; }
+# # deny running scripts in the public cache folders (image derivatives and combined assets);
+# # this must come before the generic `location ~ \.php$` block that hands .php files to PHP-FPM
+# location ~* ^/(images|assets)/.*\.(php|php2|php3|php4|php5|php7|php8|phar|phtml|pht|phtm|phps|pl|py|cgi|sh|bat)$ { return 403; }
+
           locations = {
             "= /robots.txt" = {
               priority = 100;
